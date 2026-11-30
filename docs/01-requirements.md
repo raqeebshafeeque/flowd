@@ -127,6 +127,6 @@ What flowd needs to do. The command line and the terminal workspace follow the s
 
 ## Not in scope
 
-- Teams, syncing, calendars or notifications.
+- Teams, syncing, calendar sync or notifications.
 - Searching across days, recurring items or recommendations.
 - Projects, tags, priorities or subtasks. See the principles in the vision.

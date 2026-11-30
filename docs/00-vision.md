@@ -35,7 +35,7 @@ Every idea for flowd is checked against these. One that does not fit is not buil
   forgotten finish can be put right, but time that was not tracked is never made up.
 - P4. One key, one screen. If a feature needs a manual, it does not belong.
 - P5. A planner, not a project manager. No projects, tags, priorities, subtasks, recurring items,
-  calendars, sync or notifications. An item too big for a day is split into two items.
+  calendar sync, syncing or notifications. An item too big for a day is split into two items.
 
 ## What success looks like
 
