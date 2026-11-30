@@ -38,21 +38,9 @@ each thing today?**
 An hour for study, thirty minutes for that bug, two hours for the feature. Then start anything, in
 any order, and let flowd keep count.
 
-```
-┌───────┬─────────────────────────────────────────┬─────────────────┬──────────┐
-│ flowd │                                         │ Tue 17 Nov 2026 │ 10:59:57 │
-├───────┴─────────────────────────────────────────┴─────────────────┴──────────┤
-│   Review open pull requests                           38m / 45m         DONE │
-│ > Deep work on the parser                          1h3m54s / 2h  IN PROGRESS │
-│   Read the scheduler paper                           18m3s / 1h       PAUSED │
-│   Write release notes                                       30m         TODO │
-│   Inbox and messages                                        20m         TODO │
-│                                                                              │
-│                                                                              │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ pause [space]  finish [f]  edit [e]  delete [d]  details [enter]    more [.] │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+<p align="center">
+  <img src="docs/assets/flowd-tui.png" alt="flowd showing a day with one item done, one in progress, one paused and two still to do" width="720">
+</p>
 
 <br>
 
