@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.14.0](https://github.com/raqeebshafeeque/flowd/compare/v0.13.0...v0.14.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* Ctrl+S no longer saves an order or a carry. Enter saves them now, like forms.
+
+### Features
+
+* save an order or a carry with enter ([#64](https://github.com/raqeebshafeeque/flowd/issues/64)) ([5198ca6](https://github.com/raqeebshafeeque/flowd/commit/5198ca6be745d6cb4070ad285e1039be7cf955fa))
+
 ## [0.13.0](https://github.com/raqeebshafeeque/flowd/compare/v0.12.1...v0.13.0) (2026-11-28)
 
 
