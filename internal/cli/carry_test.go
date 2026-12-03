@@ -22,7 +22,7 @@ func leftovers(t *testing.T) *session {
 
 func TestThePickerCarriesWhatIsTicked(t *testing.T) {
 	s := leftovers(t)
-	s.keys = []string{"space", "down", "down", "space", "ctrl+s"}
+	s.keys = []string{"space", "down", "down", "space", "enter"}
 	out := s.ok("carry")
 	if strings.Join(s.offered, ", ") != "Refactor the scheduler, Write release notes, Reply to the review" {
 		t.Fatalf("offered %v", s.offered)
@@ -36,18 +36,18 @@ func TestThePickerCarriesWhatIsTicked(t *testing.T) {
 	}
 }
 
-// Ctrl+S with nothing ticked saves nothing, and Esc carries nothing.
+// Enter with nothing ticked saves nothing, and Esc carries nothing.
 func TestNothingTickedCarriesNothing(t *testing.T) {
 	s := leftovers(t)
 	s.keys = []string{"esc"}
 	if out := s.ok("carry"); out != "" {
 		t.Fatalf("got %q", out)
 	}
-	s.keys = []string{"down", "enter", "ctrl+s", "esc"}
+	s.keys = []string{"down", "enter", "esc"}
 	if out := s.ok("carry"); out != "" {
-		t.Fatalf("enter and an empty ctrl+s should carry nothing: %q", out)
+		t.Fatalf("enter with nothing ticked should carry nothing: %q", out)
 	}
-	s.keys = []string{"down", "space", "ctrl+s"}
+	s.keys = []string{"down", "space", "enter"}
 	if out := s.ok("carry"); !contains(out, "Write release notes") || contains(out, "Refactor") {
 		t.Fatalf("got %q", out)
 	}

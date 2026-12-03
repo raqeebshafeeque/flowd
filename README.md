@@ -102,8 +102,8 @@ flowd review                # how the day really went
 ```
 
 Leave out the ID and flowd lets you pick the item with the arrow keys, offering only the items that
-command fits. Scripts pass the full ID instead, like `flowd start it_01M7...`. Anything you put
-together, like a new order or the items to carry, saves with Ctrl+S.
+command fits. Scripts pass the full ID instead, like `flowd start it_01M7...`. In `flowd order`,
+`J` and `K` move the selected item. In `flowd carry`, Space ticks an item. Both save with Enter.
 
 A few things to know:
 
@@ -151,9 +151,11 @@ Run `flowd` with no arguments to open it. Everything is one key.
 | `.` | More keys in the footer | `c` `t` | Calendar, and back to today |
 | `?` | Every key | `q` | Quit |
 
-In a form, type the title, press Enter for the duration and Enter again to save. A new order and
-the items to carry save with Ctrl+S. When the keys do not fit in the footer, `.` shows the rest.
-The window needs to be at least 80 by 24.
+In a form, type the title, press Enter for the duration and Enter again to save. To put the day in
+order, select an item with `j` and `k`, move it with `J` and `K` and save with Enter. To carry work
+over, tick items with Space, or all of them with `a`, and carry them with Enter. Esc leaves without
+saving. When the keys do not fit in the footer, `.` shows the rest. The window needs to be at least
+80 by 24.
 
 <br>
 

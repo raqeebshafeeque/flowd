@@ -13,13 +13,13 @@ func TestHelpListsTheKeys(t *testing.T) {
 	w := newWorkspace(t)
 	w.add("Study", "1h")
 	w.refresh()
-	w.m.Update(tea.WindowSizeMsg{Width: 100, Height: 60})
+	w.m.Update(tea.WindowSizeMsg{Width: 100, Height: 80})
 	w.press(key("?"))
 	if !w.m.help {
 		t.Fatal("? should open help")
 	}
 	text := plain(w)
-	for _, want := range []string{"Moving around", "Recording work (today only)", "Planning (today and later)", "In a form", "In the calendar", "Start, pause, resume or reopen", "Delete the selected item, after asking", "save from the last one"} {
+	for _, want := range []string{"Moving around", "Recording work (today only)", "Planning (today and later)", "In a form", "In reorder mode", "Save the new order", "In the carry panel", "Carry the ticked items", "In the calendar", "Start, pause, resume or reopen", "Delete the selected item, after asking", "save from the last one"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q", want)
 		}

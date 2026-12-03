@@ -25,11 +25,11 @@ func threeItems(t *testing.T) *workspace {
 	return w
 }
 
-func TestReorderingMovesOnScreenAndSavesWithCtrlS(t *testing.T) {
+func TestReorderingMovesOnScreenAndSavesWithEnter(t *testing.T) {
 	w := threeItems(t)
 	w.press(key("o"))
 	text := plain(w)
-	if w.m.ordering == nil || !strings.Contains(text, "Reordering") || !strings.Contains(text, "move [J/K]  select [j/k]  save [ctrl+s]  cancel [esc]") {
+	if w.m.ordering == nil || !strings.Contains(text, "Reordering") || !strings.Contains(text, "move [J/K]  select [j/k]  save [enter]  cancel [esc]") {
 		t.Fatalf("got:\n%s", text)
 	}
 	w.press(key("J"), key("J"))
@@ -40,12 +40,12 @@ func TestReorderingMovesOnScreenAndSavesWithCtrlS(t *testing.T) {
 	if state, _ := w.client.Read(w.m.ctx, planner.Selection{}); state.View.Items[0].Title != "A" {
 		t.Fatal("moving must not save")
 	}
-	w.run(w.press(ctrl('s')))
+	w.run(w.press(key("enter")))
 	if w.m.ordering != nil || w.titles() != "B C A" {
 		t.Fatalf("got %s", w.titles())
 	}
 	if state, _ := w.client.Read(w.m.ctx, planner.Selection{}); state.View.Items[0].Title != "B" {
-		t.Fatal("ctrl+s should save the order")
+		t.Fatal("enter should save the order")
 	}
 }
 

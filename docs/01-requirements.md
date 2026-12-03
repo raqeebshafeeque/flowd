@@ -21,15 +21,15 @@ What flowd needs to do. The command line and the terminal workspace follow the s
 - The day is listed in the order you set. Nothing reorders it by itself, and new or carried items
   join the end.
 - `o` in the workspace, or `flowd order` at a terminal, arranges the day: `j` and `k` select, `J`
-  and `K` move and Ctrl+S saves. `flowd order <ID>...` saves an order from a script.
+  and `K` move and Enter saves. `flowd order <ID>...` saves an order from a script.
 - If the day changed while it was being arranged, nothing is saved.
 
 ### F3. Carry unfinished work forward
 
 - Nothing moves to another day by itself. You choose what to carry.
 - `C` in the workspace, or `flowd carry` at a terminal, lists the incomplete items from the 7 days
-  before the day with their title, date, Duration and status. Tick them, or all with `a`, and save
-  with Ctrl+S. Scripts use `flowd carry <ID>...` or `flowd carry --all`.
+  before the day with their title, date, Duration and status. Tick them with Space, or all with `a`,
+  and save with Enter. Scripts use `flowd carry <ID>...` or `flowd carry --all`.
 - A carried item is a new todo item with the same title and Duration, and it remembers where it
   came from. The original does not change.
 - An item is carried once while its copy is planned. Everything picked is carried in one save, and
@@ -89,9 +89,10 @@ What flowd needs to do. The command line and the terminal workspace follow the s
 - Keyboard only, at least 80 by 24. A smaller window only asks to be made larger.
 - Space starts, pauses, resumes or reopens the selected item, and `f` finishes it. The footer only
   offers what the item and the day allow, with `more [.]` when the keys do not fit.
-- `a` adds and `e` edits in a form at the bottom. Enter moves to the next field and saves from the last one, Tab
-  moves between fields, and Esc asks before throwing changes away. An order or a carry saves with
-  Ctrl+S.
+- `a` adds and `e` edits in a form at the bottom. Enter moves to the next field and saves from the
+  last one, Tab moves between fields, and Esc asks before throwing changes away.
+- `o` puts the day in order and `C` carries work over, with the same keys as `flowd order` and
+  `flowd carry`. Both save with Enter. Esc leaves, and asks first if the order changed.
 - `enter` shows details, `r` a read-only review, `c` a month calendar and `t` goes back to today.
   Looking at a day never creates it.
 - `d` asks before deleting, and only `y` deletes.

@@ -15,8 +15,6 @@ func (w *workspace) typeText(text string) {
 	}
 }
 
-func ctrl(r rune) tea.KeyPressMsg { return tea.KeyPressMsg{Code: r, Mod: tea.ModCtrl} }
-
 func tab() tea.KeyPressMsg { return tea.KeyPressMsg{Code: tea.KeyTab} }
 
 func (w *workspace) item(id domain.ID) domain.Item {
