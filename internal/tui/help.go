@@ -27,7 +27,7 @@ var helpSections = []struct {
 		{"a", "Add an item"},
 		{"e", "Edit the selected item"},
 		{"d", "Delete the selected item, after asking"},
-		{"o", "Put the day in the order you want, then save with ctrl+s"},
+		{"o", "Put the day in the order you want, then save with enter"},
 		{"C", "Carry incomplete items from the last 7 days"},
 	}},
 	{"On a past day", [][2]string{
@@ -37,6 +37,19 @@ var helpSections = []struct {
 		{"tab", "Move to the other field"},
 		{"enter", "Move to the next field, and save from the last one"},
 		{"esc", "Go back, asking first if something was typed"},
+	}},
+	{"In reorder mode", [][2]string{
+		{"j / k", "Select the next or previous item"},
+		{"J / K", "Move the selected item down or up"},
+		{"enter", "Save the new order"},
+		{"esc", "Leave, asking first if anything moved"},
+	}},
+	{"In the carry panel", [][2]string{
+		{"j / k", "Select the next or previous item"},
+		{"space", "Tick or clear the selected item"},
+		{"a", "Tick them all, or clear them all"},
+		{"enter", "Carry the ticked items"},
+		{"esc", "Leave without carrying anything"},
 	}},
 	{"In the calendar", [][2]string{
 		{"h / l", "Previous or next day"},

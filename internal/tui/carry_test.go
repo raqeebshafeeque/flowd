@@ -29,14 +29,14 @@ func TestThePanelCarriesWhatIsTicked(t *testing.T) {
 			t.Errorf("missing %q in:\n%s", want, text)
 		}
 	}
+	if cmd := w.press(key("enter")); cmd != nil || w.m.carrying == nil {
+		t.Fatal("enter with nothing ticked should do nothing")
+	}
 	w.press(space(), key("j"), key("j"), space())
-	if text := plain(w); !strings.Contains(text, "carry 2 [ctrl+s]") || !strings.Contains(text, "[x] Reply to the review") {
+	if text := plain(w); !strings.Contains(text, "carry 2 [enter]") || !strings.Contains(text, "[x] Reply to the review") {
 		t.Fatalf("got:\n%s", text)
 	}
-	if cmd := w.press(key("enter")); cmd != nil || w.m.carrying == nil {
-		t.Fatal("enter should do nothing: only ctrl+s saves")
-	}
-	w.run(w.press(ctrl('s')))
+	w.run(w.press(key("enter")))
 	if w.m.carrying != nil {
 		t.Fatal("the panel should close after carrying")
 	}
@@ -50,11 +50,11 @@ func TestAllTicksEverythingAndEscCarriesNothing(t *testing.T) {
 	w := leftoverDays(t)
 	w.run(w.press(key("C")))
 	w.press(key("a"))
-	if text := plain(w); !strings.Contains(text, "carry 3 [ctrl+s]") {
+	if text := plain(w); !strings.Contains(text, "carry 3 [enter]") {
 		t.Fatalf("got:\n%s", text)
 	}
 	w.press(key("a"))
-	if text := plain(w); strings.Contains(text, "[ctrl+s]") {
+	if text := plain(w); strings.Contains(text, "[enter]") {
 		t.Fatalf("a again should clear them:\n%s", text)
 	}
 	w.press(key("esc"))

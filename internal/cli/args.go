@@ -268,6 +268,7 @@ Set up and look after:
 
 <ID> is the full ID of an item, as shown by list, like it_01JD8K6Z2KAS98N1W1N1PMM62G. Leave it
 out at a terminal to pick the item with the arrow keys, or press Tab with completion set up.
+At a terminal, order moves an item with J and K and carry ticks items with Space. Enter saves.
 <DURATION> is whole minutes or hours up to a day: 30, 30m, 2h or 1h30m.
 Options can go before or after the command. Put -- before a title that starts with a dash.
 

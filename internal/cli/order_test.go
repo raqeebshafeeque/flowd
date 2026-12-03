@@ -36,7 +36,7 @@ func TestOrderTakesTheWholeDay(t *testing.T) {
 	s.fails(2, "ERR_USAGE", "order")
 }
 
-// At a terminal the day is arranged with j/k and J/K, and only Ctrl+S saves.
+// At a terminal the day is arranged with j/k and J/K, and only Enter saves.
 func TestOrderAtATerminal(t *testing.T) {
 	s := newSession(t)
 	for _, title := range []string{"A", "B", "C"} {
@@ -48,7 +48,7 @@ func TestOrderAtATerminal(t *testing.T) {
 	}
 	// A moves to the bottom, then the cursor goes back up to B, which is
 	// already first, so K does nothing there.
-	s.keys = []string{"J", "J", "k", "k", "K", "ctrl+s"}
+	s.keys = []string{"J", "J", "k", "k", "K", "enter"}
 	s.ok("order")
 	s.keys = nil
 	if got := titlesOf(t, s); got != "B, C, A" {

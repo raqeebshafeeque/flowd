@@ -13,7 +13,7 @@ import (
 
 // order saves a day's order. Scripts and agents name every item of the day
 // once, in the new order. At a terminal, with no IDs, the day can be
-// arranged with the keys and saved with Ctrl+S.
+// arranged with the keys and saved with Enter.
 func order(ctx context.Context, out io.Writer, o options, client planner.Client, selection planner.Selection, env Env) error {
 	var ids []domain.ID
 	for _, arg := range o.args {
@@ -59,8 +59,8 @@ func order(ctx context.Context, out io.Writer, o options, client planner.Client,
 }
 
 // orderPicker arranges a day. j and k select an item, J and K move it, and
-// Ctrl+S saves. Esc, q or Ctrl+C leave without saving. Nothing is saved
-// until Ctrl+S, and it leaves nothing behind when it closes.
+// Enter saves. Esc, q or Ctrl+C leave without saving. Nothing is saved
+// until Enter, and it leaves nothing behind when it closes.
 type orderPicker struct {
 	date    string
 	items   []planner.ItemView
@@ -87,7 +87,7 @@ func (p orderPicker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			p.items, p.cursor = moved(p.items, p.cursor, -1)
 		case "J", "shift+down":
 			p.items, p.cursor = moved(p.items, p.cursor, 1)
-		case "ctrl+s":
+		case "enter":
 			p.saved, p.closing = true, true
 			return p, tea.Quit
 		case "esc", "q", "ctrl+c":
@@ -124,7 +124,7 @@ func (p orderPicker) View() tea.View {
 		statusWidth = max(statusWidth, len(planner.Label(it.Status)))
 	}
 	titleWidth := max(12, width-2-2-effortWidth-2-statusWidth-1)
-	rows := []string{p.look.paint("\x1b[1m", "Arrange "+heading(p.date)) + "  " + p.look.paint("\x1b[2m", "j/k to select, J/K to move, ctrl+s to save, esc to cancel")}
+	rows := []string{p.look.paint("\x1b[1m", "Arrange "+heading(p.date)) + "  " + p.look.paint("\x1b[2m", "j/k to select, J/K to move, enter to save, esc to cancel")}
 	for i, it := range p.items {
 		name := ansi.Truncate(it.Title, titleWidth, "…")
 		name += strings.Repeat(" ", titleWidth-ansi.StringWidth(name))

@@ -7,9 +7,9 @@ import (
 )
 
 // Reorder mode arranges the day on screen. o opens it, j and k select an
-// item, J and K move it, and Ctrl+S saves the whole order at once, like
+// item, J and K move it, and Enter saves the whole order at once, like
 // every save. Esc leaves, asking first if anything moved. Nothing is saved
-// until Ctrl+S, and while it is open the day is not read again, so nothing
+// until Enter, and while it is open the day is not read again, so nothing
 // shifts underneath. The planner refuses the order if the day changed in
 // the meantime.
 
@@ -58,7 +58,7 @@ func (m *model) orderKey(key string) tea.Cmd {
 		} else {
 			m.ordering = nil
 		}
-	case "ctrl+s":
+	case "enter":
 		if !o.moved {
 			m.ordering = nil
 			return nil
@@ -94,5 +94,5 @@ func (m *model) orderFooter() string {
 	if m.ordering.asking {
 		return " Throw away the new order?  yes [y]  no [n]"
 	}
-	return " move [J/K]  select [j/k]  save [ctrl+s]  cancel [esc]"
+	return " move [J/K]  select [j/k]  save [enter]  cancel [esc]"
 }

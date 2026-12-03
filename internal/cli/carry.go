@@ -76,7 +76,7 @@ func targetDate(o options, env Env) string {
 
 // carryPicker lists what can be carried, with a box to tick for each. Up
 // and down, or j and k, move, space ticks, a ticks or clears them all,
-// Ctrl+S carries what is ticked, like every save, and Esc, q or Ctrl+C
+// Enter carries what is ticked, like every save, and Esc, q or Ctrl+C
 // cancel. It leaves nothing behind when it closes.
 type carryPicker struct {
 	target  string
@@ -105,7 +105,7 @@ func (p carryPicker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			p.picked = toggled(p.picked, p.cursor)
 		case "a":
 			p.picked = allOrNone(p.picked)
-		case "ctrl+s":
+		case "enter":
 			if len(p.chosenTicks()) == 0 {
 				return p, nil // nothing ticked, nothing to save
 			}
@@ -139,7 +139,7 @@ func allOrNone(picked []bool) []bool {
 	return out
 }
 
-// chosenIDs is what Ctrl+S carries: the ticked items. A cancelled picker
+// chosenIDs is what Enter carries: the ticked items. A cancelled picker
 // carries nothing.
 func (p carryPicker) chosenIDs() []domain.ID {
 	if !p.chosen {
@@ -166,7 +166,7 @@ func (p carryPicker) View() tea.View {
 	if width <= 0 {
 		width = 80
 	}
-	return tea.NewView(strings.Join(leftoverRows(p.items, p.picked, p.cursor, width, p.look, "Carry which items to "+heading(p.target)+"?", "space to pick, a for all, ctrl+s to carry, esc to cancel"), "\n"))
+	return tea.NewView(strings.Join(leftoverRows(p.items, p.picked, p.cursor, width, p.look, "Carry which items to "+heading(p.target)+"?", "space to pick, a for all, enter to carry, esc to cancel"), "\n"))
 }
 
 // leftoverRows draws a list of leftovers with tick boxes, the day each is

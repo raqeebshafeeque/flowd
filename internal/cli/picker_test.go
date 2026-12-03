@@ -38,8 +38,6 @@ func (s *session) press(m tea.Model) (tea.Model, error) {
 			msg = tea.KeyPressMsg{Code: tea.KeyUp}
 		case "space":
 			msg = tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}
-		case "ctrl+s":
-			msg = tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl}
 		default:
 			msg = tea.KeyPressMsg{Code: rune(k[0]), Text: k}
 		}

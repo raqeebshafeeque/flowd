@@ -13,7 +13,7 @@ import (
 
 // The carry panel lists the incomplete items from the seven
 // days before the day on screen, with a box to tick for each. Space ticks
-// one, a ticks or clears them all, and Ctrl+S copies what is ticked onto the
+// one, a ticks or clears them all, and Enter copies what is ticked onto the
 // day, like every save. Esc closes it. The
 // footer offers carry [C] whenever the day can be planned.
 
@@ -84,7 +84,7 @@ func (m *model) carryKey(key string) tea.Cmd {
 		for i := range c.picked {
 			c.picked[i] = !all
 		}
-	case "ctrl+s":
+	case "enter":
 		if m.busy() || c.ticked() == 0 {
 			return nil
 		}
@@ -99,7 +99,7 @@ func (m *model) carryKey(key string) tea.Cmd {
 	return nil
 }
 
-// chosen is what Ctrl+S carries: the ticked items.
+// chosen is what Enter carries: the ticked items.
 func (c *carryPanel) chosen() []domain.ID {
 	var ids []domain.ID
 	for i, on := range c.picked {
@@ -179,14 +179,14 @@ func (m *model) carryRows(width, height int) []string {
 	return rows
 }
 
-// carryFooter offers what the panel can do, counting what Ctrl+S carries.
+// carryFooter offers what the panel can do, counting what Enter carries.
 func (m *model) carryFooter() string {
 	c := m.carrying
 	if !c.loaded || len(c.items) == 0 {
 		return " cancel [esc]"
 	}
 	if n := c.ticked(); n > 0 {
-		return fmt.Sprintf(" pick [space]  all [a]  move [j/k]  carry %d [ctrl+s]  cancel [esc]", n)
+		return fmt.Sprintf(" pick [space]  all [a]  move [j/k]  carry %d [enter]  cancel [esc]", n)
 	}
 	return " pick [space]  all [a]  move [j/k]  cancel [esc]"
 }
