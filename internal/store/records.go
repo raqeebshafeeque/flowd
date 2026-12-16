@@ -73,24 +73,28 @@ func (s *Store) Create(ctx context.Context, newDay *domain.Day, items ...Change)
 			return ErrInvalidSave
 		}
 	}
-	return s.transact(ctx, func(tx *sql.Tx) error {
-		if newDay != nil {
-			if _, err := tx.ExecContext(ctx, "INSERT INTO days("+dayColumns+") VALUES(?,?,?,?,?)", newDay.ID, newDay.Date, newDay.Timezone, instant(newDay.CreatedAt), nullable(newDay.UpdatedAt)); err != nil {
-				return err
-			}
+	return s.transact(ctx, func(tx *sql.Tx) error { return create(ctx, tx, newDay, items) })
+}
+
+// create inserts new items, and their day when it is new, in a transaction
+// the caller owns.
+func create(ctx context.Context, tx *sql.Tx, newDay *domain.Day, items []Change) error {
+	if newDay != nil {
+		if _, err := tx.ExecContext(ctx, "INSERT INTO days("+dayColumns+") VALUES(?,?,?,?,?)", newDay.ID, newDay.Date, newDay.Timezone, instant(newDay.CreatedAt), nullable(newDay.UpdatedAt)); err != nil {
+			return err
 		}
-		for _, c := range items {
-			// A new item goes to the end of its day's list.
-			values := append(itemValues(c.Item), carriedFrom(c.Item), nullable(c.Item.CorrectedAt), c.Item.DayID)
-			if _, err := tx.ExecContext(ctx, "INSERT INTO items("+itemColumns+",position) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE day_id=? AND archived=0))", values...); err != nil {
-				return err
-			}
-			if err := record(ctx, tx, c.Item.DayID, c.Event); err != nil {
-				return err
-			}
+	}
+	for _, c := range items {
+		// A new item goes to the end of its day's list.
+		values := append(itemValues(c.Item), carriedFrom(c.Item), nullable(c.Item.CorrectedAt), c.Item.DayID)
+		if _, err := tx.ExecContext(ctx, "INSERT INTO items("+itemColumns+",position) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE day_id=? AND archived=0))", values...); err != nil {
+			return err
 		}
-		return nil
-	})
+		if err := record(ctx, tx, c.Item.DayID, c.Event); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Change is a saved item and the event that explains how it got there.

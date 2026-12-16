@@ -99,6 +99,7 @@ flowd start                 # pick what to start with the arrow keys
 flowd finish                # pick what you are done with for today
 flowd list                  # see the day
 flowd review                # how the day really went
+flowd note add "Watch the Go talk"   # keep something that is not a task
 ```
 
 Leave out the ID and flowd lets you pick the item with the arrow keys, offering only the items that
@@ -149,12 +150,16 @@ Run `flowd` with no arguments to open it. Everything is one key.
 | `enter` | Details | `o` | Put the day in your order |
 | `r` | Review of the day | `C` | Carry over unfinished work |
 | `.` | More keys in the footer | `c` `t` | Calendar, and back to today |
-| `?` | Every key | `q` | Quit |
+| `n` | Scratchpad of notes | `?` | Every key |
+| `q` | Quit | | |
 
 In a form, type the title, press Enter for the duration and Enter again to save. To put the day in
 order, select an item with `j` and `k`, move it with `J` and `K` and save with Enter. To carry work
 over, tick items with Space, or all of them with `a`, and carry them with Enter. Esc leaves without
-saving. When the keys do not fit in the footer, `.` shows the rest. The window needs to be at least
+saving. The scratchpad (`n`) keeps one-line notes that belong to no day, like a video to watch
+later. Add one with `a`, delete it with `d`, or press `p` to plan it as an item for today, which
+removes the note. On the command line, use `flowd note`, `flowd note add TEXT`,
+`flowd note delete ID` and `flowd note promote ID DURATION`. When the keys do not fit in the footer, `.` shows the rest. The window needs to be at least
 80 by 24.
 
 <br>

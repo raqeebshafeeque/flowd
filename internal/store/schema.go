@@ -16,9 +16,9 @@ import (
 
 // SchemaVersion is the database layout this build reads and writes.
 // Version 2 added items.carried_from, version 3 items.position and version 4
-// items.corrected_at. An older file is upgraded the first time this build
+// items.corrected_at and version 5 the notes table. An older file is upgraded the first time this build
 // opens it to write, after a backup, through every version in between.
-const SchemaVersion = 4
+const SchemaVersion = 5
 
 // olderColumns are what each table had in the versions this build can
 // upgrade, used to check an older file before upgrading it.
@@ -38,6 +38,11 @@ var olderColumns = map[int]map[string]string{
 		"items":       "id,day_id,title,status,duration_minutes,started_at,finished_at,closed_at,archived,created_at,updated_at,carried_from,position",
 		"item_events": eventColumns,
 	},
+	4: {
+		"days":        dayColumns,
+		"items":       itemColumns + ",position",
+		"item_events": eventColumns,
+	},
 }
 
 //go:embed schema.sql
@@ -49,6 +54,7 @@ var tableColumns = map[string]string{
 	"days":        dayColumns,
 	"items":       itemColumns + ",position",
 	"item_events": eventColumns,
+	"notes":       noteColumns,
 }
 
 // initialize creates the tables in a brand new file. A file that already has
@@ -151,13 +157,18 @@ func upgrade(ctx context.Context, db *sql.DB, path string) (err error) {
 	}
 	// Version 4's column comes before version 3's numbering, because that
 	// reads the items with every column this build knows.
-	if _, err := tx.ExecContext(ctx, "ALTER TABLE items ADD COLUMN corrected_at TEXT"); err != nil {
-		return fmt.Errorf("upgrade to version 4: %w", classify(err))
+	if version < 4 {
+		if _, err := tx.ExecContext(ctx, "ALTER TABLE items ADD COLUMN corrected_at TEXT"); err != nil {
+			return fmt.Errorf("upgrade to version 4: %w", classify(err))
+		}
 	}
 	if version < 3 {
 		if err := upgradeToThree(ctx, tx); err != nil {
 			return fmt.Errorf("upgrade to version 3: %w", err)
 		}
+	}
+	if _, err := tx.ExecContext(ctx, "CREATE TABLE notes (id TEXT NOT NULL PRIMARY KEY, text TEXT NOT NULL CHECK (length(text)>0), created_at TEXT NOT NULL)"); err != nil {
+		return fmt.Errorf("upgrade to version 5: %w", classify(err))
 	}
 	if _, err := tx.ExecContext(ctx, fmt.Sprintf("PRAGMA user_version = %d", SchemaVersion)); err != nil {
 		return classify(err)

@@ -70,6 +70,8 @@ What flowd needs to do. The command line and the terminal workspace follow the s
   terminal, or with `--json`, a missing ID is refused, so nothing waits for an answer.
 - Items are shown in a table like the workspace, with ID, title, Duration and status, under the
   date. `flowd list` shows the day, and a change shows only the item it changed.
+- `flowd note` lists the scratchpad, and `note add`, `note delete` and `note promote` change it (F13).
+  Notes are named by their full ID too, and deleting needs `--yes` without a person to ask.
 - Options can go before or after the command, each only once.
 - A person sees an error as one sentence and a hint.
 - Tab completion for fish, zsh and bash completes commands, options and item IDs with their titles.
@@ -96,6 +98,8 @@ What flowd needs to do. The command line and the terminal workspace follow the s
 - `enter` shows details, `r` a read-only review, `c` a month calendar and `t` goes back to today.
   Looking at a day never creates it.
 - `d` asks before deleting, and only `y` deletes.
+- `n` opens the scratchpad (F13) from any day. `a` keeps a note, `p` plans it for today and `d` deletes
+  it after asking.
 - `?` lists every key and keeps the full wording of the last error.
 - Success is quiet. Errors appear in a small box above the footer for seven seconds.
 
@@ -111,6 +115,16 @@ What flowd needs to do. The command line and the terminal workspace follow the s
 - A saved day survives a crash, a kill or a restart.
 - An older file is backed up before it is upgraded, and the upgrade either finishes or changes
   nothing.
+
+### F13. A scratchpad for what is not a task
+
+- A list of one-line notes of 1 to 500 characters that belongs to no day. Notes follow the same
+  rule as titles about hidden and direction-changing characters.
+- Notes are kept oldest first, and can be added and deleted from the workspace (`n`) and the command
+  line (`flowd note`). They never show in a day, a review or the status line.
+- A note can be planned: it becomes a new item for today with a duration, under the usual rules, and
+  the note is removed in the same save. If the item is refused, the note stays.
+- Notes are not edited, tagged, ordered or searched. Deleting one cannot be undone.
 
 ## How well it does it
 

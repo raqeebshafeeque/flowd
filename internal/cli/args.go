@@ -62,6 +62,7 @@ var commands = map[string]command{
 	"finish":     {positional: "ITEM"},
 	"completion": {positional: "SHELL"},
 	"order":      {positional: "IDS"},
+	"note":       {positional: "NOTE", flags: func(f *flag.FlagSet, o *options) { f.BoolVar(&o.yes, "yes", false, "") }},
 	"carry": {positional: "IDS", flags: func(f *flag.FlagSet, o *options) {
 		f.BoolVar(&o.all, "all", false, "")
 	}},
@@ -201,6 +202,10 @@ func parse(args []string) (options, error) {
 		if o.all && len(o.args) > 0 {
 			return o, planner.InputError(nil, "Carry either the items named or --all, not both", "Use flowd carry --all, or name the IDs")
 		}
+	case "NOTE":
+		if err := checkNote(o.args); err != nil {
+			return o, err
+		}
 	case "SHELL":
 		if len(o.args) != 1 {
 			return o, planner.InputError(nil, "Completion needs a shell", "Use flowd completion bash, fish or zsh")
@@ -251,6 +256,12 @@ Plan the day:
   order [<ID>...]              Put the day in this order, or arrange it at a terminal
   carry [<ID>...] [--all]      Copy incomplete items from the last 7 days onto the day
 
+Keep notes that are not tasks:
+  note [list]                  Show the scratchpad: lines that belong to no day
+  note add <TEXT>              Keep a line, for example: note add "Watch the Go talk"
+  note delete [--yes] <ID>     Delete a note, after asking. --yes skips the question
+  note promote <ID> <DURATION> Plan a note as an item for today. The note is removed
+
 Track the work:
   start <ID>                   Start, resume or reopen an item, pausing whatever was running
   pause <ID>                   Pause the running item
@@ -269,6 +280,7 @@ Set up and look after:
 <ID> is the full ID of an item, as shown by list, like it_01JD8K6Z2KAS98N1W1N1PMM62G. Leave it
 out at a terminal to pick the item with the arrow keys, or press Tab with completion set up.
 At a terminal, order moves an item with J and K and carry ticks items with Space. Enter saves.
+<ID> after note is the ID of a note, as shown by note list, like nt_01JD8K6Z2KAS98N1W1N1PMM62G.
 <DURATION> is whole minutes or hours up to a day: 30, 30m, 2h or 1h30m.
 Options can go before or after the command. Put -- before a title that starts with a dash.
 

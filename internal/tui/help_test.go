@@ -60,7 +60,7 @@ func TestHelpScrollsAndChangesNothing(t *testing.T) {
 	w.refresh()
 	w.m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	w.press(key("?"))
-	for i := 0; i < 50; i++ {
+	for i := 0; i < 80; i++ {
 		w.press(key("j"))
 	}
 	w.m.View()
