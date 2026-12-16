@@ -156,6 +156,12 @@ func (m *model) formKey(msg tea.KeyPressMsg) tea.Cmd {
 
 // paste inserts pasted text into the focused field as one line.
 func (m *model) paste(text string) {
+	if p := m.notes; p != nil {
+		if !p.saving && (p.mode == adding || p.mode == promoting) {
+			p.input.insert(text)
+		}
+		return
+	}
 	if m.form != nil && !m.form.saving && !m.form.discard {
 		m.form.fields[m.form.focus].insert(text)
 	}

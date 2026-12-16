@@ -122,6 +122,8 @@ func run(ctx context.Context, o options, out io.Writer, env Env) error {
 		return carry(ctx, out, o, client, selection, env)
 	case "order":
 		return order(ctx, out, o, client, selection, env)
+	case "note":
+		return note(ctx, out, o, client, env)
 	case "list", "review", "now":
 		state, err := client.Read(ctx, selection)
 		if err != nil {

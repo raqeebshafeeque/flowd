@@ -32,7 +32,7 @@ func writeRaw(t *testing.T, statements ...string) string {
 
 func TestNewerOrForeignDatabasesAreRefused(t *testing.T) {
 	cases := map[string][]string{
-		"a newer version":       {"CREATE TABLE days(x)", "PRAGMA user_version = 5"},
+		"a newer version":       {"CREATE TABLE days(x)", "PRAGMA user_version = 6"},
 		"someone else's tables": {"CREATE TABLE notes(text)"},
 	}
 	for name, statements := range cases {
@@ -74,6 +74,7 @@ func TestEventsCannotBeChangedOrDeleted(t *testing.T) {
 func olderFile(t *testing.T, path string, v int) {
 	t.Helper()
 	steps := map[int][]string{
+		4: {"DROP TABLE notes"},
 		3: {"ALTER TABLE items DROP COLUMN corrected_at"},
 		2: {"DROP INDEX items_in_order", "ALTER TABLE items DROP COLUMN position"},
 		1: {"DROP INDEX items_by_origin", "ALTER TABLE items DROP COLUMN carried_from"},
@@ -266,6 +267,33 @@ func TestAVersionThreeFileIsUpgraded(t *testing.T) {
 	}
 	if got := order(t, again, day); got != "Study B" {
 		t.Fatalf("got %s", got)
+	}
+}
+
+// A version 4 file, which has no scratchpad, gains the notes table and keeps
+// everything else.
+func TestAVersionFourFileGainsNotes(t *testing.T) {
+	s := openTest(t)
+	day, _ := createTestItem(t, s)
+	path := s.Path()
+	s.Close()
+	olderFile(t, path, 4)
+	if err := Inspect(ctx, path); err != nil {
+		t.Fatalf("doctor should accept a version 4 file: %v", err)
+	}
+	again, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	if version(t, path) != SchemaVersion || version(t, path+".bak") != 4 {
+		t.Fatalf("version %d, backup %d", version(t, path), version(t, path+".bak"))
+	}
+	if items, err := again.Items(ctx, day.ID); err != nil || len(items) != 1 {
+		t.Fatalf("items %+v, %v", items, err)
+	}
+	if notes, err := again.Notes(ctx); err != nil || len(notes) != 0 {
+		t.Fatalf("notes %+v, %v", notes, err)
 	}
 }
 

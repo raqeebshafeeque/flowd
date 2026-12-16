@@ -36,6 +36,9 @@ Every idea for flowd is checked against these. One that does not fit is not buil
 - P4. One key, one screen. If a feature needs a manual, it does not belong.
 - P5. A planner, not a project manager. No projects, tags, priorities, subtasks, recurring items,
   calendar sync, syncing or notifications. An item too big for a day is split into two items.
+- P6. One small place for what is not a task. The scratchpad is the single exception to P1: a list of
+  one-line notes that belong to no day, like a video to watch later. It stays plain. No dates, tags,
+  order or search. A note you want to act on becomes an item for today, and stops being a note.
 
 ## What success looks like
 

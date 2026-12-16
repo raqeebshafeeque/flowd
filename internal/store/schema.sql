@@ -32,6 +32,11 @@ CREATE TABLE item_events (
  before_json TEXT CHECK (before_json IS NULL OR json_valid(before_json)),
  after_json TEXT NOT NULL CHECK (json_valid(after_json))
 );
+CREATE TABLE notes (
+ id TEXT NOT NULL PRIMARY KEY,
+ text TEXT NOT NULL CHECK (length(text)>0),
+ created_at TEXT NOT NULL
+);
 CREATE INDEX items_by_day ON items(day_id, created_at);
 CREATE INDEX unfinished_items ON items(day_id) WHERE archived=0 AND status IN ('todo','in_progress','paused');
 CREATE INDEX events_by_item ON item_events(item_id, seq);

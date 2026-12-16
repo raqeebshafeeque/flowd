@@ -59,6 +59,8 @@ var kinds = []struct {
 	{store.ErrNothingToReset, "ERR_NOT_FOUND", 1, "There is no database to reset", "flowd starts with an empty planner already"},
 	{store.ErrInvalidPath, "ERR_PATH", 2, "The database path is not a plain file", "Point --db at a regular file"},
 	{ErrPastDay, "ERR_PAST_DAY", 2, "Past days can only be looked at", "Plan new work for today or a later date"},
+	{domain.ErrInvalidNote, "ERR_NOTE", 2, "Notes are one line of 1 to 500 characters", ""},
+	{ErrNoSuchNote, "ERR_NOT_FOUND", 1, "No such note", "Check the ID with flowd note list"},
 	{domain.ErrUnsafeText, "ERR_TITLE", 2, "Titles cannot hold hidden or direction-changing characters", ""},
 	{domain.ErrInvalidTitle, "ERR_TITLE", 2, "Titles are one line of 1 to 120 characters", ""},
 	{ErrDurationExceedsDay, "ERR_DURATION_LIMIT", 2, "The duration is longer than the time left on this day", ""},

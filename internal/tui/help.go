@@ -30,6 +30,14 @@ var helpSections = []struct {
 		{"o", "Put the day in the order you want, then save with enter"},
 		{"C", "Carry incomplete items from the last 7 days"},
 	}},
+	{"The scratchpad (notes that belong to no day)", [][2]string{
+		{"n", "Open the scratchpad from any day"},
+		{"a", "Save a new line"},
+		{"p", "Plan the selected note as an item for today, which removes the note"},
+		{"d", "Delete the selected note, after asking"},
+		{"esc", "Go back"},
+		{"q", "Quit"},
+	}},
 	{"On a past day", [][2]string{
 		{"f", "Mark an item done that you forgot to finish, in the last 7 days"},
 	}},

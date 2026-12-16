@@ -38,6 +38,7 @@ type model struct {
 	calendar   *calendar
 	carrying   *carryPanel // the carry panel, when it is open
 	ordering   *ordering   // reorder mode, when it is on
+	notes      *notesPanel // the scratchpad, when it is open
 	correcting domain.ID   // the item a mark done question is about
 	moreHints  bool        // the footer shows every hint, on more rows
 	date       string      // the date on screen, or "" for today
@@ -101,6 +102,10 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.receive(msg)
 	case leftoversMsg:
 		m.receiveLeftovers(msg)
+	case notesMsg:
+		m.receiveNotes(msg)
+	case noteDoneMsg:
+		return m, m.receiveNoteDone(msg)
 	case tickMsg:
 		cmds := []tea.Cmd{tick()}
 		if m.readDue() {
@@ -177,6 +182,9 @@ func (m *model) key(msg tea.KeyPressMsg) tea.Cmd {
 	if m.correcting != "" {
 		return m.correctKey(msg.String())
 	}
+	if m.notes != nil {
+		return m.noteKey(msg)
+	}
 	if m.help {
 		m.helpKey(msg.String())
 		return nil
@@ -210,6 +218,8 @@ func (m *model) key(msg tea.KeyPressMsg) tea.Cmd {
 		m.details = false
 	case "C":
 		return m.openCarry()
+	case "n":
+		return m.openNotes()
 	case "o":
 		m.openOrdering()
 	case ".":

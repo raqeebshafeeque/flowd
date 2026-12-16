@@ -62,6 +62,7 @@ var commands = map[string]command{
 	"finish":     {positional: "ITEM"},
 	"completion": {positional: "SHELL"},
 	"order":      {positional: "IDS"},
+	"note":       {positional: "NOTE", flags: func(f *flag.FlagSet, o *options) { f.BoolVar(&o.yes, "yes", false, "") }},
 	"carry": {positional: "IDS", flags: func(f *flag.FlagSet, o *options) {
 		f.BoolVar(&o.all, "all", false, "")
 	}},
@@ -201,6 +202,10 @@ func parse(args []string) (options, error) {
 		if o.all && len(o.args) > 0 {
 			return o, planner.InputError(nil, "Carry either the items named or --all, not both", "Use flowd carry --all, or name the IDs")
 		}
+	case "NOTE":
+		if err := checkNote(o.args); err != nil {
+			return o, err
+		}
 	case "SHELL":
 		if len(o.args) != 1 {
 			return o, planner.InputError(nil, "Completion needs a shell", "Use flowd completion bash, fish or zsh")
@@ -251,6 +256,12 @@ Plan the day:
   order [<ID>...]              Put the day in this order, or arrange it at a terminal
   carry [<ID>...] [--all]      Copy incomplete items from the last 7 days onto the day
 
+Save notes that are not tasks:
+  note [list]                  Show the scratchpad: lines that belong to no day
+  note add <TEXT>              Save a line, for example: note add "Watch the Go talk"
+  note delete [--yes] <ID>     Delete a note, after asking. --yes skips the question
+  note promote <ID> <DURATION> Plan a note as an item for today. The note is removed
+
 Track the work:
   start <ID>                   Start, resume or reopen an item, pausing whatever was running
   pause <ID>                   Pause the running item
@@ -269,12 +280,14 @@ Set up and look after:
 <ID> is the full ID of an item, as shown by list, like it_01JD8K6Z2KAS98N1W1N1PMM62G. Leave it
 out at a terminal to pick the item with the arrow keys, or press Tab with completion set up.
 At a terminal, order moves an item with J and K and carry ticks items with Space. Enter saves.
+<ID> after note is the ID of a note, as shown by note list, like nt_01JD8K6Z2KAS98N1W1N1PMM62G.
 <DURATION> is whole minutes or hours up to a day: 30, 30m, 2h or 1h30m.
 Options can go before or after the command. Put -- before a title that starts with a dash.
 
 Options for every command:
   --date <YYYY-MM-DD>          Use this date instead of today
-  --db <PATH>                  Use this database instead of the default one
+  --db <PATH>                  Use this database instead of the default one. Alone, it opens the
+                               workspace on that file
   --json                       Print JSON for scripts and agents
   --version                    Print the version
   --licenses                   Print the licenses of the code flowd is built with
@@ -284,4 +297,25 @@ Options for every command:
 func printHelp(out io.Writer) error {
 	_, err := fmt.Fprint(out, help)
 	return err
+}
+
+// WorkspaceDB tells whether the arguments only choose a database, as in
+// flowd --db PATH, which opens the workspace on that file like flowd does
+// with no arguments at all. It returns the path, which is empty when none
+// was given. Any other argument means a command, so it returns false.
+func WorkspaceDB(args []string) (string, bool) {
+	if len(args) == 0 {
+		return "", true
+	}
+	name, value, hasValue := strings.Cut(args[0], "=")
+	if name != "--db" && name != "-db" {
+		return "", false
+	}
+	if hasValue && len(args) == 1 {
+		return value, true
+	}
+	if !hasValue && len(args) == 2 {
+		return args[1], true
+	}
+	return "", false
 }

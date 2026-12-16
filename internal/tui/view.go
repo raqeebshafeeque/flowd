@@ -42,6 +42,8 @@ func (m *model) frame() []string {
 	caretRow, caretCol := -1, 0
 	if m.help {
 		content = m.helpBody(inner, body)
+	} else if m.notes != nil {
+		content, caretRow, caretCol = m.notesBody(inner, body)
 	} else if m.review && m.loaded {
 		content = m.reviewBody(inner, body)
 	} else if m.form != nil {
@@ -73,7 +75,7 @@ func (m *model) frame() []string {
 		rows = append(rows, m.side(row))
 	}
 	m.caret = nil
-	if caretRow >= 0 && !m.form.discard && caretRow < len(content) {
+	if caretRow >= 0 && (m.form == nil || !m.form.discard) && caretRow < len(content) {
 		m.caret = tea.NewCursor(1+caretCol, 3+caretRow)
 		m.caret.Shape = tea.CursorBar
 	}
@@ -265,6 +267,8 @@ func (m *model) footer(width int) []string {
 		return []string{m.deleteQuestion(width)}
 	case m.correcting != "":
 		return []string{m.correctQuestion(width)}
+	case m.notes != nil:
+		return one(m.notesFooter())
 	case m.help:
 		return one(" scroll [j/k]  back [esc]")
 	case m.carrying != nil:
@@ -319,7 +323,7 @@ func (m *model) hints() []string {
 		}
 		hints = append(hints, "carry [C]")
 	}
-	hints = append(hints, "review [r]", "calendar [c]")
+	hints = append(hints, "notes [n]", "review [r]", "calendar [c]")
 	if m.viewing() != m.today() {
 		hints = append(hints, "today [t]")
 	}

@@ -88,3 +88,20 @@ func TestSkillReferenceMatchesTheCommands(t *testing.T) {
 		t.Fatal("the skill needs its front matter and a link to the reference", err)
 	}
 }
+
+func TestOnlyADatabaseOptionOpensTheWorkspace(t *testing.T) {
+	for args, want := range map[string]string{"": "", "--db x.sqlite": "x.sqlite", "-db x.sqlite": "x.sqlite", "--db=x.sqlite": "x.sqlite"} {
+		var in []string
+		if args != "" {
+			in = strings.Fields(args)
+		}
+		if got, ok := WorkspaceDB(in); !ok || got != want {
+			t.Errorf("%q: got %q, %v", args, got, ok)
+		}
+	}
+	for _, args := range [][]string{{"list"}, {"--db"}, {"--db", "x", "list"}, {"--db", "x", "--json"}, {"--json"}, {"--db=x", "list"}} {
+		if _, ok := WorkspaceDB(args); ok {
+			t.Errorf("%v should run the command line", args)
+		}
+	}
+}

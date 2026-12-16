@@ -55,7 +55,7 @@ func (s *session) persist(ctx context.Context, item domain.Item, paused []domain
 
 // refusal reports whether a failed write certainly changed nothing.
 func refusal(err error) bool {
-	for _, known := range []error{ErrNotCarryable, store.ErrOrderChanged, store.ErrStale, store.ErrInvalidSave, store.ErrNotFound, store.ErrLocked, domain.ErrIllegalTransition, domain.ErrInvalidEvidence, domain.ErrAlreadyRunning, domain.ErrDayClosed, domain.ErrInvalidTitle, domain.ErrInvalidDuration} {
+	for _, known := range []error{ErrNotCarryable, ErrNoSuchNote, store.ErrOrderChanged, store.ErrStale, store.ErrInvalidSave, store.ErrNotFound, store.ErrLocked, domain.ErrIllegalTransition, domain.ErrInvalidEvidence, domain.ErrAlreadyRunning, domain.ErrDayClosed, domain.ErrInvalidTitle, domain.ErrInvalidDuration} {
 		if errors.Is(err, known) {
 			return true
 		}

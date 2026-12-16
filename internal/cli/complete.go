@@ -39,6 +39,7 @@ var summaries = map[string]string{
 	"completion": "Print the tab completion script for a shell",
 	"carry":      "Copy unfinished items from the last 7 days",
 	"order":      "Put the day's items in the order you want",
+	"note":       "Keep, list, delete or plan scratchpad notes",
 	"skill":      "Install the Agent Skill for your agents",
 }
 
@@ -63,6 +64,15 @@ var commandOptions = map[string][]option{
 	"now":    {{"short", "One line for a status bar", false}},
 	"skill":  {{"claude", "Install it for Claude Code", false}, {"agents", "Install it for Codex, OpenCode, Pi and Gemini CLI", false}},
 	"carry":  {{"all", "Carry every leftover", false}},
+	"note":   {{"yes", "Delete without asking", false}},
+}
+
+// noteSummaries describe what flowd note can do.
+var noteSummaries = map[string]string{
+	"add":     "Keep a line on the scratchpad",
+	"list":    "Show the scratchpad",
+	"delete":  "Delete a note",
+	"promote": "Plan a note as an item for today",
 }
 
 // candidate is one completion: the text to insert and what it means.
@@ -138,6 +148,13 @@ func candidates(ctx context.Context, before []string, current string, env Env) [
 		var out []candidate
 		for _, name := range commandNames() {
 			out = append(out, candidate{name, summaries[name]})
+		}
+		return matching(out, current)
+	}
+	if command == "note" && positional == 0 {
+		var out []candidate
+		for _, action := range noteActions {
+			out = append(out, candidate{action, noteSummaries[action]})
 		}
 		return matching(out, current)
 	}

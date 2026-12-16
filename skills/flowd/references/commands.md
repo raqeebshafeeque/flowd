@@ -81,6 +81,23 @@ one save, and if it does not all fit in what is left of the day, nothing is carr
 refuses with `ERR_DURATION_LIMIT`. An item that is not incomplete, is too old, or still
 has a planned copy is refused with `ERR_NOT_CARRYABLE`. Only carry what the user asked for.
 
+### note
+
+The scratchpad: one-line notes that belong to no day and are not tasks, like a video to watch
+later. They never appear in `list`. A note's ID looks like `nt_01JD8K6Z2KAS98N1W1N1PMM62G`.
+
+- `flowd note [list]` prints the notes, oldest first. JSON is a list of
+  `{"id": "nt_...", "text": "...", "created_at": "..."}`.
+- `flowd note add <TEXT>` saves a line of 1 to 500 characters, with the same hidden-character rule
+  as titles (`ERR_NOTE`). JSON is the new note.
+- `flowd note delete --yes <ID>` deletes a note for good. Without `--yes` flowd asks a person at a
+  terminal, and refuses with `ERR_USAGE` and exit 2 everywhere else. An unknown ID is
+  `ERR_NOT_FOUND`.
+- `flowd note promote <ID> <DURATION>` plans the note as a new todo item for today and removes the
+  note in the same save. A note longer than 120 characters becomes a title cut short with an
+  ellipsis. The same rules as `add` apply, so a duration that does not fit refuses with
+  `ERR_DURATION_LIMIT` and the note stays. JSON is the new item, like `add`.
+
 ### start
 
 `flowd start <ID>` starts a todo item, resumes a paused one or reopens a done one, and pauses

@@ -63,7 +63,7 @@ planner, so the command line and the workspace can never disagree.
 ## Upgrading the file
 
 - The schema has a version. Version 2 added the item a copy came from, version 3 each item's place
-  in its day, and version 4 when an item was marked done later. An older file goes through every
+  in its day, version 4 when an item was marked done later, and version 5 the scratchpad's notes. An older file goes through every
   version in one upgrade.
 - flowd writes a backup first, then upgrades in one transaction. If anything fails, the file stays
   as it was. An older flowd refuses the upgraded file, so going back means restoring the backup.
