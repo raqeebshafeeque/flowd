@@ -140,7 +140,7 @@ echo 'source <(flowd completion bash)' >> ~/.bashrc
 
 ## The workspace
 
-Run `flowd` with no arguments to open it. Everything is one key.
+Run `flowd` with no arguments to open it, or `flowd --db PATH` to open it on another database. Everything is one key.
 
 | Key | Action | Key | Action |
 | :---: | --- | :---: | --- |

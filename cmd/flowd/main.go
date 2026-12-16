@@ -22,11 +22,13 @@ func main() {
 	os.Exit(code)
 }
 
-// run opens the workspace when flowd is started with no arguments, and the
+// run opens the workspace when flowd is started with no arguments, or only
+// --db PATH, and the
 // command line otherwise.
 func run(ctx context.Context) int {
 	zone := planner.SystemZone()
-	if len(os.Args) > 1 {
+	path, bare := cli.WorkspaceDB(os.Args[1:])
+	if !bare {
 		toTerminal := term.IsTerminal(os.Stdout.Fd())
 		width := 0
 		if toTerminal {
@@ -43,7 +45,10 @@ func run(ctx context.Context) int {
 		}
 		return cli.Run(ctx, os.Args[1:], os.Stdout, os.Stderr, env)
 	}
-	path, err := store.DefaultPath()
+	var err error
+	if path == "" {
+		path, err = store.DefaultPath()
+	}
 	if err == nil {
 		err = tui.Run(ctx, planner.Client{Path: path, Zone: zone}, os.Stdin, os.Stdout)
 	}

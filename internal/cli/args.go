@@ -286,7 +286,8 @@ Options can go before or after the command. Put -- before a title that starts wi
 
 Options for every command:
   --date <YYYY-MM-DD>          Use this date instead of today
-  --db <PATH>                  Use this database instead of the default one
+  --db <PATH>                  Use this database instead of the default one. Alone, it opens the
+                               workspace on that file
   --json                       Print JSON for scripts and agents
   --version                    Print the version
   --licenses                   Print the licenses of the code flowd is built with
@@ -296,4 +297,25 @@ Options for every command:
 func printHelp(out io.Writer) error {
 	_, err := fmt.Fprint(out, help)
 	return err
+}
+
+// WorkspaceDB tells whether the arguments only choose a database, as in
+// flowd --db PATH, which opens the workspace on that file like flowd does
+// with no arguments at all. It returns the path, which is empty when none
+// was given. Any other argument means a command, so it returns false.
+func WorkspaceDB(args []string) (string, bool) {
+	if len(args) == 0 {
+		return "", true
+	}
+	name, value, hasValue := strings.Cut(args[0], "=")
+	if name != "--db" && name != "-db" {
+		return "", false
+	}
+	if hasValue && len(args) == 1 {
+		return value, true
+	}
+	if !hasValue && len(args) == 2 {
+		return args[1], true
+	}
+	return "", false
 }
