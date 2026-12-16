@@ -88,7 +88,7 @@ later. They never appear in `list`. A note's ID looks like `nt_01JD8K6Z2KAS98N1W
 
 - `flowd note [list]` prints the notes, oldest first. JSON is a list of
   `{"id": "nt_...", "text": "...", "created_at": "..."}`.
-- `flowd note add <TEXT>` keeps a line of 1 to 500 characters, with the same hidden-character rule
+- `flowd note add <TEXT>` saves a line of 1 to 500 characters, with the same hidden-character rule
   as titles (`ERR_NOTE`). JSON is the new note.
 - `flowd note delete --yes <ID>` deletes a note for good. Without `--yes` flowd asks a person at a
   terminal, and refuses with `ERR_USAGE` and exit 2 everywhere else. An unknown ID is

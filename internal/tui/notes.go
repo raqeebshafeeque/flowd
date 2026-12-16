@@ -11,7 +11,7 @@ import (
 )
 
 // The scratchpad is a page of loose notes that belong to no day: a video to
-// watch later, a half idea. n opens it from any day. a keeps a new line, d
+// watch later, a half idea. n opens it from any day. a saves a new line, d
 // deletes the selected one after asking, and p plans the selected note as an
 // item for today, which removes it from the scratchpad. Esc closes it.
 
@@ -35,7 +35,6 @@ type notesPanel struct {
 	mode    noteMode
 	input   field
 	problem string // why the last save was refused
-	message string // what the last change did
 	saving  bool
 }
 
@@ -109,11 +108,7 @@ func (m *model) receiveNoteDone(msg noteDoneMsg) tea.Cmd {
 	p.problem, p.mode = "", browsing
 	switch msg.kind {
 	case adding:
-		p.cursor, p.message = max(0, len(p.notes)-1), "Kept"
-	case promoting:
-		p.message = "Planned for today: " + msg.result.Item.Title
-	case deletingNote:
-		p.message = "Deleted"
+		p.cursor = max(0, len(p.notes)-1)
 	}
 	p.cursor = min(p.cursor, max(0, len(p.notes)-1))
 	return cmd
@@ -148,7 +143,7 @@ func (m *model) noteKey(msg tea.KeyPressMsg) tea.Cmd {
 		}
 		return nil
 	}
-	p.message = ""
+	p.problem = ""
 	switch key {
 	case "esc":
 		m.notes = nil
@@ -204,35 +199,13 @@ func (m *model) deleteNote() tea.Cmd {
 	}
 }
 
-// notesTail is the rows under the list: a rule, then three rows for the
-// input, a problem, the full text of a long note or what just happened.
-const notesTail = 4
-
 // notesBody draws the scratchpad in place of the day, and returns where the
-// caret goes, if an input is open.
+// caret goes, if an input is open. The panel under the list only exists
+// while there is something to show in it: the input after a or p, a problem
+// with the last change, or the whole text of a note too long for its row.
 func (m *model) notesBody(width, height int) ([]string, int, int) {
 	p := m.notes
-	rows := []string{" " + m.style.paint("heading", "Scratchpad") + m.style.paint("muted", "  notes that belong to no day"), " " + m.style.paint("border", strings.Repeat("─", width-2))}
-	listHeight := max(1, height-len(rows)-notesTail)
-	switch {
-	case p.err != nil:
-		rows = append(rows, " "+m.style.paint("error", planner.Describe(p.err).Summary))
-	case !p.loaded:
-		rows = append(rows, " "+m.style.paint("muted", "Reading…"))
-	case len(p.notes) == 0:
-		rows = append(rows, "", " Nothing kept yet.", m.style.paint("muted", " Press a to keep a line for later."))
-	default:
-		p.offset = min(max(p.offset, p.cursor-listHeight+1), p.cursor)
-		for i := p.offset; i < len(p.notes) && i < p.offset+listHeight; i++ {
-			marker, text := "  ", ansi.Truncate(p.notes[i].Text, width-5, "…")
-			if i == p.cursor {
-				marker, text = m.style.paint("selected", "> "), m.style.paint("selected", text)
-			}
-			rows = append(rows, " "+marker+text)
-		}
-	}
-	rows = pad(rows, 2+listHeight)
-	rows = append(rows, m.style.paint("border", strings.Repeat("─", width)))
+	var tail []string
 	caretRow, caretCol := -1, 0
 	switch p.mode {
 	case adding, promoting:
@@ -244,30 +217,59 @@ func (m *model) notesBody(width, height int) ([]string, int, int) {
 		if p.mode == promoting && text == "" {
 			text = m.style.paint("muted", "e.g. 30m, 1h, 1h30m")
 		}
-		caretRow, caretCol = len(rows), 1+labelWidth+col
-		rows = append(rows, " "+m.style.paint("selected", label)+strings.Repeat(" ", labelWidth-len(label))+text)
+		caretRow, caretCol = len(tail), 1+labelWidth+col
+		tail = append(tail, " "+m.style.paint("selected", label)+strings.Repeat(" ", labelWidth-len(label))+text)
 		if p.problem != "" {
 			for _, line := range wrap(p.problem, inputWidth) {
-				rows = append(rows, strings.Repeat(" ", 1+labelWidth)+m.style.paint("error", line))
+				tail = append(tail, strings.Repeat(" ", 1+labelWidth)+m.style.paint("error", line))
 			}
 		} else if p.mode == promoting {
-			rows = append(rows, strings.Repeat(" ", 1+labelWidth)+m.style.paint("muted", ansi.Truncate("Plan it for today: "+p.notes[p.cursor].Title(), inputWidth, "…")))
+			tail = append(tail, strings.Repeat(" ", 1+labelWidth)+m.style.paint("muted", ansi.Truncate("Plan it for today: "+p.notes[p.cursor].Title(), inputWidth, "…")))
 		}
 	default:
 		switch {
 		case p.problem != "":
 			for _, line := range wrap(p.problem, width-2) {
-				rows = append(rows, " "+m.style.paint("error", line))
+				tail = append(tail, " "+m.style.paint("error", line))
 			}
-		case p.message != "":
-			rows = append(rows, " "+m.style.paint("muted", ansi.Truncate(p.message, width-2, "…")))
 		case p.loaded && len(p.notes) > 0 && ansi.StringWidth(p.notes[p.cursor].Text) > width-5:
 			for _, line := range wrap(p.notes[p.cursor].Text, width-2) {
-				rows = append(rows, " "+line)
+				tail = append(tail, " "+line)
 			}
 		}
 	}
-	return pad(rows, height), caretRow, caretCol
+	tail = tail[:min(len(tail), max(0, height-6))]
+	if len(tail) > 0 {
+		tail = append([]string{m.style.paint("border", strings.Repeat("─", width))}, tail...)
+		caretRow = max(caretRow, -1)
+		if caretRow >= 0 {
+			caretRow++
+		}
+	}
+	rows := []string{"", " " + m.style.paint("heading", "Scratchpad") + m.style.paint("muted", "  notes that belong to no day"), " " + m.style.paint("border", strings.Repeat("─", width-2))}
+	listHeight := max(1, height-len(rows)-len(tail))
+	switch {
+	case p.err != nil:
+		rows = append(rows, " "+m.style.paint("error", planner.Describe(p.err).Summary))
+	case !p.loaded:
+		rows = append(rows, " "+m.style.paint("muted", "Reading…"))
+	case len(p.notes) == 0:
+		rows = append(rows, "", " Nothing saved yet.", m.style.paint("muted", " Press a to save a line for later."))
+	default:
+		p.offset = min(max(p.offset, p.cursor-listHeight+1), p.cursor)
+		for i := p.offset; i < len(p.notes) && i < p.offset+listHeight; i++ {
+			marker, text := "  ", ansi.Truncate(p.notes[i].Text, width-5, "…")
+			if i == p.cursor {
+				marker, text = m.style.paint("selected", "> "), m.style.paint("selected", text)
+			}
+			rows = append(rows, " "+marker+text)
+		}
+	}
+	rows = pad(rows, height-len(tail))
+	if caretRow >= 0 {
+		caretRow += len(rows)
+	}
+	return pad(append(rows, tail...), height), caretRow, caretCol
 }
 
 // notesFooter offers what the scratchpad can do right now.
@@ -277,7 +279,7 @@ func (m *model) notesFooter() string {
 	case p.saving:
 		return " Saving…"
 	case p.mode == adding:
-		return " keep [enter]  back [esc]"
+		return " save [enter]  back [esc]"
 	case p.mode == promoting:
 		return " plan for today [enter]  back [esc]"
 	case p.mode == deletingNote:

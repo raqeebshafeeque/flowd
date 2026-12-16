@@ -98,7 +98,7 @@ What flowd needs to do. The command line and the terminal workspace follow the s
 - `enter` shows details, `r` a read-only review, `c` a month calendar and `t` goes back to today.
   Looking at a day never creates it.
 - `d` asks before deleting, and only `y` deletes.
-- `n` opens the scratchpad (F13) from any day. `a` keeps a note, `p` plans it for today and `d` deletes
+- `n` opens the scratchpad (F13) from any day. `a` saves a note, `p` plans it for today and `d` deletes
   it after asking.
 - `?` lists every key and keeps the full wording of the last error.
 - Success is quiet. Errors appear in a small box above the footer for seven seconds.
@@ -120,7 +120,7 @@ What flowd needs to do. The command line and the terminal workspace follow the s
 
 - A list of one-line notes of 1 to 500 characters that belongs to no day. Notes follow the same
   rule as titles about hidden and direction-changing characters.
-- Notes are kept oldest first, and can be added and deleted from the workspace (`n`) and the command
+- Notes are listed oldest first, and can be added and deleted from the workspace (`n`) and the command
   line (`flowd note`). They never show in a day, a review or the status line.
 - A note can be planned: it becomes a new item for today with a duration, under the usual rules, and
   the note is removed in the same save. If the item is refused, the note stays.

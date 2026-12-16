@@ -32,7 +32,7 @@ var helpSections = []struct {
 	}},
 	{"The scratchpad (notes that belong to no day)", [][2]string{
 		{"n", "Open the scratchpad from any day"},
-		{"a", "Keep a new line"},
+		{"a", "Save a new line"},
 		{"p", "Plan the selected note as an item for today, which removes the note"},
 		{"d", "Delete the selected note, after asking"},
 		{"esc", "Go back"},

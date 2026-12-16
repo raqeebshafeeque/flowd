@@ -256,9 +256,9 @@ Plan the day:
   order [<ID>...]              Put the day in this order, or arrange it at a terminal
   carry [<ID>...] [--all]      Copy incomplete items from the last 7 days onto the day
 
-Keep notes that are not tasks:
+Save notes that are not tasks:
   note [list]                  Show the scratchpad: lines that belong to no day
-  note add <TEXT>              Keep a line, for example: note add "Watch the Go talk"
+  note add <TEXT>              Save a line, for example: note add "Watch the Go talk"
   note delete [--yes] <ID>     Delete a note, after asking. --yes skips the question
   note promote <ID> <DURATION> Plan a note as an item for today. The note is removed
 

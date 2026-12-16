@@ -35,7 +35,7 @@ func keep(w *workspace, text string) {
 
 func TestTheScratchpadKeepsAndDeletesNotes(t *testing.T) {
 	w := openScratchpad(t)
-	if text := plain(w); !strings.Contains(text, "Scratchpad") || !strings.Contains(text, "Nothing kept yet") {
+	if text := plain(w); !strings.Contains(text, "Scratchpad") || !strings.Contains(text, "Nothing saved yet") {
 		t.Fatalf("got:\n%s", text)
 	}
 	keep(w, "watch the Go talk")
@@ -63,6 +63,31 @@ func TestTheScratchpadKeepsAndDeletesNotes(t *testing.T) {
 	w.press(key("esc"))
 	if w.m.notes != nil || len(w.m.state.View.Items) != 0 {
 		t.Fatal("the scratchpad should close and leave the day alone")
+	}
+}
+
+// The input only exists after a or p, and is gone once the note is saved.
+func TestTheInputPanelOnlyShowsWhileAddingAndKeysStayInTheFooter(t *testing.T) {
+	w := openScratchpad(t)
+	keep(w, "watch the Go talk")
+	text := plain(w)
+	for _, gone := range []string{"New note", "Kept", "Saved"} {
+		if strings.Contains(text, gone) {
+			t.Errorf("%q should not stay on screen:\n%s", gone, text)
+		}
+	}
+	for _, want := range []string{"add [a]", "plan for today [p]", "delete [d]", "\n│                                                                              │\n│ Scratchpad"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("missing %q in:\n%s", want, text)
+		}
+	}
+	w.press(key("a"))
+	if text := plain(w); !strings.Contains(text, "New note") || !strings.Contains(text, "save [enter]") {
+		t.Fatalf("got:\n%s", text)
+	}
+	w.press(key("esc"))
+	if text := plain(w); strings.Contains(text, "New note") {
+		t.Fatalf("esc should close the input:\n%s", text)
 	}
 }
 

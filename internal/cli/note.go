@@ -28,7 +28,7 @@ func checkNote(args []string) error {
 	switch action {
 	case "add":
 		if len(rest) == 0 {
-			return planner.InputError(nil, "Note add needs the text to keep", `For example: flowd note add "Watch the Go talk"`)
+			return planner.InputError(nil, "Note add needs the text to save", `For example: flowd note add "Watch the Go talk"`)
 		}
 	case "list":
 		if len(rest) != 0 {
@@ -61,7 +61,7 @@ func note(ctx context.Context, out io.Writer, o options, client planner.Client, 
 		if o.json {
 			return writeJSON(out, noteJSON(n))
 		}
-		_, err = fmt.Fprintf(out, "Kept %s\n", n.ID)
+		_, err = fmt.Fprintf(out, "Saved %s\n", n.ID)
 		return err
 	case "delete":
 		return deleteNote(ctx, out, o, client, env, domain.ID(rest[0]))
@@ -81,7 +81,7 @@ func note(ctx context.Context, out io.Writer, o options, client planner.Client, 
 		return writeJSON(out, list)
 	}
 	if len(notes) == 0 {
-		_, err := fmt.Fprintln(out, "The scratchpad is empty. Keep something with: flowd note add \"Watch the Go talk\"")
+		_, err := fmt.Fprintln(out, "The scratchpad is empty. Save something with: flowd note add \"Watch the Go talk\"")
 		return err
 	}
 	for _, n := range notes {
