@@ -91,6 +91,25 @@ func TestTheInputPanelOnlyShowsWhileAddingAndKeysStayInTheFooter(t *testing.T) {
 	}
 }
 
+func TestTheScratchpadOffersQuitAndQuits(t *testing.T) {
+	w := openScratchpad(t)
+	if text := plain(w); !strings.Contains(text, "quit [q]") {
+		t.Fatalf("got:\n%s", text)
+	}
+	keep(w, "a note")
+	if text := plain(w); !strings.Contains(text, "back [esc]  quit [q]") {
+		t.Fatalf("got:\n%s", text)
+	}
+	w.press(key("a"))
+	if quits(w.press(key("q"))) || w.m.notes.input.value() != "q" {
+		t.Fatal("q inside the input should type a q")
+	}
+	w.press(key("esc"))
+	if !quits(w.press(key("q"))) {
+		t.Fatal("q should quit")
+	}
+}
+
 func TestLettersTypedIntoANoteDoNotTriggerKeys(t *testing.T) {
 	w := openScratchpad(t)
 	w.press(key("a"))

@@ -145,6 +145,8 @@ func (m *model) noteKey(msg tea.KeyPressMsg) tea.Cmd {
 	}
 	p.problem = ""
 	switch key {
+	case "q":
+		return tea.Quit
 	case "esc":
 		m.notes = nil
 	case "j", "down":
@@ -285,7 +287,7 @@ func (m *model) notesFooter() string {
 	case p.mode == deletingNote:
 		return " Delete this note?  yes [y]  no [n]"
 	case len(p.notes) == 0:
-		return " add [a]  back [esc]"
+		return " add [a]  back [esc]  quit [q]"
 	}
-	return " add [a]  plan for today [p]  delete [d]  move [j/k]  back [esc]"
+	return " add [a]  plan for today [p]  delete [d]  move [j/k]  back [esc]  quit [q]"
 }
