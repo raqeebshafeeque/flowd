@@ -239,7 +239,7 @@ flowd reset             # start over with an empty planner, and ask whether to k
 - [Architecture](docs/03-architecture.md) for how it is built
 - [Later](docs/04-later.md) for what is planned next
 
-To build from source you need Go 1.27.4 or newer, then `go build -o flowd ./cmd/flowd`.
+To build from source you need Go 1.27.5 or newer, then `go build -o flowd ./cmd/flowd`.
 
 <br>
 
