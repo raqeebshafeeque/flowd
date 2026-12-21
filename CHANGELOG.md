@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/raqeebshafeeque/flowd/compare/v0.14.0...v0.15.0) (2026-12-21)
+
+
+### Features
+
+* open the workspace on the item to work on next ([#67](https://github.com/raqeebshafeeque/flowd/issues/67)) ([e6b3fba](https://github.com/raqeebshafeeque/flowd/commit/e6b3fbad0043663052b45a11cedb2fa7ee519aaf))
+
+
+### Bug Fixes
+
+* build with Go 1.27.5 for a JSON decoding advisory ([#68](https://github.com/raqeebshafeeque/flowd/issues/68)) ([e2f32dd](https://github.com/raqeebshafeeque/flowd/commit/e2f32dd906a4eb86a316a513cd2d69d75cfef797))
+
 ## [0.14.0](https://github.com/raqeebshafeeque/flowd/compare/v0.13.0...v0.14.0) (2026-12-03)
 
 
