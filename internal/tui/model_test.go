@@ -113,6 +113,93 @@ func TestSelectionMovesWithinTheList(t *testing.T) {
 	}
 }
 
+func TestTheDayOpensOnTheRunningItem(t *testing.T) {
+	w := newWorkspace(t)
+	a, _, c := w.add("A", "1h"), w.add("B", "1h"), w.add("C", "1h")
+	w.act(planner.Start, a)
+	w.act(planner.Finish, a)
+	w.act(planner.Start, c)
+	w.refresh()
+	if w.m.selected != c {
+		t.Fatal("the running item should be selected when the day loads")
+	}
+}
+
+func TestTheDayOpensOnTheRunningItemBeforeAPausedOne(t *testing.T) {
+	w := newWorkspace(t)
+	a, b := w.add("A", "1h"), w.add("B", "1h")
+	w.act(planner.Start, a)
+	w.act(planner.Pause, a)
+	w.act(planner.Start, b)
+	w.refresh()
+	if w.m.selected != b {
+		t.Fatal("the running item should be selected before a paused one")
+	}
+}
+
+func TestTheDayOpensOnAPausedItemBeforeATodoOne(t *testing.T) {
+	w := newWorkspace(t)
+	a, _, c := w.add("A", "1h"), w.add("B", "1h"), w.add("C", "1h")
+	w.act(planner.Start, a)
+	w.act(planner.Finish, a)
+	w.act(planner.Start, c)
+	w.act(planner.Pause, c)
+	w.refresh()
+	if w.m.selected != c {
+		t.Fatal("the paused item should be selected before the next todo one")
+	}
+}
+
+func TestTheDayOpensOnTheItemPausedLast(t *testing.T) {
+	w := newWorkspace(t)
+	a, b := w.add("A", "1h"), w.add("B", "1h")
+	for _, id := range []domain.ID{b, a, b} {
+		w.act(planner.Start, id)
+		w.act(planner.Pause, id)
+	}
+	w.refresh()
+	if w.m.selected != b {
+		t.Fatal("the item paused last should be selected")
+	}
+}
+
+func TestTheDayOpensAfterTheLastDoneItem(t *testing.T) {
+	w := newWorkspace(t)
+	a, _, c, d := w.add("A", "1h"), w.add("B", "1h"), w.add("C", "1h"), w.add("D", "1h")
+	for _, id := range []domain.ID{a, c} {
+		w.act(planner.Start, id)
+		w.act(planner.Finish, id)
+	}
+	w.refresh()
+	if w.m.selected != d {
+		t.Fatal("the item after the last done one should be selected when the day loads")
+	}
+}
+
+func TestADayAllDoneOpensOnTheFirstItem(t *testing.T) {
+	w := newWorkspace(t)
+	a, b := w.add("A", "1h"), w.add("B", "1h")
+	for _, id := range []domain.ID{a, b} {
+		w.act(planner.Start, id)
+		w.act(planner.Finish, id)
+	}
+	w.refresh()
+	if w.m.selected != a {
+		t.Fatal("the first item should be selected when every item is done")
+	}
+}
+
+func TestTheSelectionStaysPutWhenWorkStarts(t *testing.T) {
+	w := newWorkspace(t)
+	a, b := w.add("A", "1h"), w.add("B", "1h")
+	w.refresh()
+	w.act(planner.Start, b)
+	w.refresh()
+	if w.m.selected != a {
+		t.Fatal("a later read should not move the selection to the running item")
+	}
+}
+
 func TestSelectionFollowsTheItemWhenTheOrderChanges(t *testing.T) {
 	w := newWorkspace(t)
 	a, b := w.add("A", "1h"), w.add("B", "1h")

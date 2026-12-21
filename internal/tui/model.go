@@ -141,10 +141,53 @@ func (m *model) receive(msg stateMsg) {
 	switch {
 	case len(items) == 0:
 		m.selected, m.details = "", false
+	case m.selected == "":
+		m.selected = landing(m.state)
 	case m.index() < 0:
 		// The selected item is gone: keep the same position if possible.
 		m.selected = items[min(max(previous, 0), len(items)-1)].ID
 	}
+}
+
+// landing is the item selected when a day of at least one item loads: the
+// running one, or else the one paused last, or else the one after the last
+// done item. That is the first item when nothing is done yet, and when the
+// last item is done.
+func landing(state planner.State) domain.ID {
+	items := state.View.Items
+	if state.View.Running != nil {
+		return state.View.Running.ID
+	}
+	var paused domain.ID
+	var pausedAt int64 // the seq of its pause
+	next := 0
+	for i, item := range items {
+		switch item.Status {
+		case domain.Paused:
+			if seq := pauseSeq(state.History[item.ID]); paused == "" || seq > pausedAt {
+				paused, pausedAt = item.ID, seq
+			}
+		case domain.Done:
+			next = i + 1
+		}
+	}
+	if paused != "" {
+		return paused
+	}
+	if next == len(items) {
+		next = 0
+	}
+	return items[next].ID
+}
+
+// pauseSeq is the seq of the last event that paused an item, or 0.
+func pauseSeq(events []domain.Event) int64 {
+	for i := len(events) - 1; i >= 0; i-- {
+		if e := events[i]; e.ToStatus == domain.Paused && e.FromStatus != domain.Paused {
+			return e.Seq
+		}
+	}
+	return 0
 }
 
 // index is the position of the selected item, or -1.
