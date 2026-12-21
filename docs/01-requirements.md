@@ -87,6 +87,8 @@ What flowd needs to do. The command line and the terminal workspace follow the s
 ### F10. A terminal workspace
 
 - Keyboard only, at least 80 by 24. A smaller window only asks to be made larger.
+- A day opens on the running item, or else the one paused last, or else the one after the last done
+  item, or the first when the last item is done.
 - Space starts, pauses, resumes or reopens the selected item, and `f` finishes it. The footer only
   offers what the item and the day allow, with `more [.]` when the keys do not fit.
 - `a` adds and `e` edits in a form at the bottom. Enter moves to the next field and saves from the
