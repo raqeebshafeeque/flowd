@@ -35,6 +35,35 @@ func TestTheListShowsWorkDurationAndStatus(t *testing.T) {
 	}
 }
 
+func TestALongTitleIsCutAndKeepsItsWorkAndStatus(t *testing.T) {
+	for _, width := range []int{minWidth, 100} {
+		w := newWorkspace(t)
+		w.m.Update(tea.WindowSizeMsg{Width: width, Height: 30})
+		w.add(strings.Repeat("Selected ", 13), "1h")
+		w.add(strings.Repeat("Another ", 15), "45m")
+		w.refresh()
+		rows := 0
+		for _, row := range strings.Split(plain(w), "\n") {
+			effort := ""
+			switch {
+			case strings.Contains(row, "Selected Selected"):
+				effort = " 1h  "
+			case strings.Contains(row, "Another Another"):
+				effort = " 45m  "
+			default:
+				continue
+			}
+			rows++
+			if !strings.Contains(row, "…  ") || !strings.Contains(row, effort) || !strings.HasSuffix(row, "TODO │") {
+				t.Errorf("at %d columns the row lost its work or status: %q", width, row)
+			}
+		}
+		if rows != 2 {
+			t.Fatalf("at %d columns found %d item rows in:\n%s", width, rows, plain(w))
+		}
+	}
+}
+
 func TestDetailsShowEveryMeasurement(t *testing.T) {
 	w := newWorkspace(t)
 	a := w.add("Study the scheduler", "1h30m")

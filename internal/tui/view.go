@@ -200,10 +200,11 @@ func (m *model) itemRow(item planner.ItemView, width int) string {
 		title = m.style.paint("selected", title)
 	}
 	// Work and status sit at the right edge, the status in a fixed width
-	// column so every row's timing ends in the same place.
+	// column so every row's timing ends in the same place. A long title is
+	// cut to leave the leading space and two spaces before the work.
 	label := planner.Label(item.Status)
 	right := planner.Effort(item) + "  " + strings.Repeat(" ", max(0, 11-len(label))) + m.style.status(item.Status, label) + " "
-	room := width - ansi.StringWidth(right) - ansi.StringWidth(marker) - 1
+	room := width - ansi.StringWidth(right) - ansi.StringWidth(marker) - 3
 	return spread(" "+marker+ansi.Truncate(title, room, "…"), right, width)
 }
 
