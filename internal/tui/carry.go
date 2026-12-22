@@ -174,6 +174,9 @@ func (m *model) carryRows(width, height int) []string {
 		status := planner.Label(it.Item.Status)
 		row := " " + left + "  " + m.style.paint("muted", day.Format("Mon 2 Jan")) + strings.Repeat(" ", dateWidth-len(day.Format("Mon 2 Jan"))) +
 			"  " + strings.Repeat(" ", durationWidth-len(duration)) + duration + "  " + strings.Repeat(" ", statusWidth-len(status)) + m.style.status(it.Item.Status, status)
+		if i == c.cursor {
+			row = m.style.band(fit(row, width))
+		}
 		rows = append(rows, row)
 	}
 	return rows
