@@ -205,7 +205,14 @@ func (m *model) itemRow(item planner.ItemView, width int) string {
 	label := planner.Label(item.Status)
 	right := planner.Effort(item) + "  " + strings.Repeat(" ", max(0, 11-len(label))) + m.style.status(item.Status, label) + " "
 	room := width - ansi.StringWidth(right) - ansi.StringWidth(marker) - 3
-	return spread(" "+marker+ansi.Truncate(title, room, "…"), right, width)
+	row := spread(" "+marker+ansi.Truncate(title, room, "…"), right, width)
+	if item.ID == m.selected {
+		// The band runs edge to edge, so on a wide screen the work and
+		// status on the right are as plainly on the selected row as the
+		// title.
+		row = m.style.band(row)
+	}
+	return row
 }
 
 // detailRows shows the selected item in full: title, status and every

@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"image/color"
 	"strings"
 	"testing"
 	"time"
@@ -169,6 +170,44 @@ func TestColorFollowsNoColor(t *testing.T) {
 		if got := (style{}).status(status, "x"); got != color+"x"+reset {
 			t.Errorf("%s is %q, want %q", status, got, color+"x"+reset)
 		}
+	}
+}
+
+// The selected row sits on a band from border to border, kept through the
+// colored status, so on a wide screen the work and status on the right are
+// plainly on the same row as the title. The band follows a light terminal,
+// and NO_COLOR leaves only the marker.
+func TestSelectedRowIsBandedAcrossTheWidth(t *testing.T) {
+	w := newWorkspace(t)
+	w.act(planner.Start, w.add("Study", "1h"))
+	w.add("Code", "30m")
+	w.refresh()
+	w.m.style.noColor = false
+	row := func(title string) string {
+		for _, line := range strings.Split(w.m.View().Content, "\n") {
+			if strings.Contains(line, title) {
+				return line
+			}
+		}
+		t.Fatalf("no row for %q", title)
+		return ""
+	}
+	selected := row("Study")
+	if !strings.HasPrefix(selected, "\x1b[2m│\x1b[m"+darkBand+" ") || !strings.HasSuffix(selected, " "+reset+"\x1b[2m│\x1b[m") {
+		t.Fatalf("the band should run from border to border: %q", selected)
+	}
+	if !strings.Contains(selected, "\x1b[34mIN PROGRESS"+reset+darkBand) {
+		t.Fatalf("the band should carry on past the status color: %q", selected)
+	}
+	if strings.Contains(row("Code"), darkBand) {
+		t.Fatal("only the selected row is banded")
+	}
+	w.m.Update(tea.BackgroundColorMsg{Color: color.White})
+	if !strings.Contains(row("Study"), lightBand) {
+		t.Fatal("a light terminal gets the light band")
+	}
+	if got := (style{noColor: true}).band("x"); got != "x" {
+		t.Fatalf("NO_COLOR band is %q, want plain text", got)
 	}
 }
 

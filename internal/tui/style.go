@@ -1,10 +1,15 @@
 package tui
 
-import "github.com/raqeebshafeeque/flowd/internal/domain"
+import (
+	"strings"
+
+	"github.com/raqeebshafeeque/flowd/internal/domain"
+)
 
 // style turns a role into terminal colors. With NO_COLOR every role is
 // plain text, and the meaning is always carried by words and markers too.
-type style struct{ noColor bool }
+// light is set when the terminal reports a light background.
+type style struct{ noColor, light bool }
 
 const reset = "\x1b[m"
 
@@ -31,6 +36,27 @@ func (s style) paint(role, text string) string {
 
 func (s style) status(status domain.Status, text string) string {
 	return s.wrap(statusColors[status], text)
+}
+
+// Bands are the backgrounds behind the selected row: a gray a step away from
+// the terminal's own background, so the row stands out across the full
+// width without hiding the colors on it.
+const (
+	darkBand  = "\x1b[48;5;236m"
+	lightBand = "\x1b[48;5;254m"
+)
+
+// band lays a background under a whole row, starting it again after every
+// reset inside the row so colored words keep it.
+func (s style) band(row string) string {
+	if s.noColor || row == "" {
+		return row
+	}
+	code := darkBand
+	if s.light {
+		code = lightBand
+	}
+	return code + strings.ReplaceAll(row, reset, reset+code) + reset
 }
 
 func (s style) wrap(code, text string) string {

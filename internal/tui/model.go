@@ -70,7 +70,9 @@ type (
 	tickMsg struct{}
 )
 
-func (m *model) Init() tea.Cmd { return tea.Batch(m.read(), tick()) }
+// Init also asks the terminal for its background, so the selected row's
+// band is a shade that shows on it.
+func (m *model) Init() tea.Cmd { return tea.Batch(m.read(), tick(), tea.RequestBackgroundColor) }
 
 // read loads the day in the background. The database is only open for the
 // length of the read.
@@ -97,6 +99,8 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+	case tea.BackgroundColorMsg:
+		m.style.light = !msg.IsDark()
 	case stateMsg:
 		m.receive(msg)
 	case leftoversMsg:
