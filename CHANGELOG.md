@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.16.0](https://github.com/raqeebshafeeque/flowd/compare/v0.15.0...v0.16.0) (2026-12-22)
+
+
+### Features
+
+* highlight the selected row across the full width ([#72](https://github.com/raqeebshafeeque/flowd/issues/72)) ([f9cbba2](https://github.com/raqeebshafeeque/flowd/commit/f9cbba2579323686267de0e04bcd7dc09e3d51c0))
+
+
+### Bug Fixes
+
+* keep work and status on rows with long titles ([#70](https://github.com/raqeebshafeeque/flowd/issues/70)) ([534325d](https://github.com/raqeebshafeeque/flowd/commit/534325d6dcc2e08b9fa62e9459389bf05a0ae6a4))
+
 ## [0.15.0](https://github.com/raqeebshafeeque/flowd/compare/v0.14.0...v0.15.0) (2026-12-21)
 
 
